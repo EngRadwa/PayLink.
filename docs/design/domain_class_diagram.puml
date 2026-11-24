@@ -1,0 +1,130 @@
+@startuml
+title PayLink - Domain Class Diagram
+
+class Customer {
+  verificationLevel: String
+}
+
+class Agent
+
+class Wallet {
+  availableBalance: Decimal
+  heldBalance: Decimal
+}
+
+class LedgerEntry {
+  amount: Decimal
+}
+
+class Payment {
+  amount: Decimal
+  fee: Decimal
+  total: Decimal
+  status: String
+  uniqueReference: String
+  idempotencyKey: String
+}
+
+class Biller {
+  name: String
+  protocol: String
+}
+
+class Service {
+  name: String
+  requiredInputFields: String
+  minAmount: Decimal
+  maxAmount: Decimal
+  active: Boolean
+}
+
+class Fee {
+  feeType: String
+  feeValue: Decimal
+}
+
+class Commission {
+  amount: Decimal
+  percentage: Decimal
+}
+
+class Notification {
+  channel: String
+  status: String
+  retryCount: Integer
+}
+
+class AuditLog {
+  who: String
+  when: DateTime
+  why: String
+}
+
+class SettlementFile {
+  date: Date
+}
+
+class ReconciliationReport {
+  differences: String
+}
+
+class Admin
+class RefundRequest {
+  requestId: Integer
+  amount: Decimal
+  reason: String
+  status: String
+  requestedAt: DateTime
+  reviewedAt: DateTime
+}
+
+class SupportEmployee
+
+class Limit {
+  limitType: String
+  minimumAmount: Decimal
+  maximumAmount: Decimal
+  dailyLimit: Decimal
+}
+
+class Promotion {
+  startDate: Date
+  endDate: Date
+  promotionalFee: Decimal
+}
+
+Customer "1" -- "1" Wallet
+Agent "1" -- "1" Wallet
+Wallet "1" *-- "0..*" LedgerEntry
+
+Customer "1" -- "0..*" Payment
+Agent "0..1" -- "0..*" Payment
+Wallet "1" -- "0..*" Payment
+Biller "1" -- "0..*" Payment
+Service "1" -- "0..*" Payment
+
+Biller "1" o-- "1..*" Service
+Service "1" -- "0..*" Fee
+
+Payment "1" -- "0..1" Commission
+Agent "1" -- "0..*" Commission
+
+Payment "1" -- "0..*" Notification
+Payment "1" -- "0..*" AuditLog
+
+Biller "1" -- "0..*" SettlementFile
+SettlementFile "1" -- "0..*" ReconciliationReport
+
+Biller "1" -- "0..*" Promotion
+Admin ..> Fee
+Admin ..> Limit
+Admin ..> Promotion
+Admin ..> AuditLog
+
+SupportEmployee ..> Payment
+SupportEmployee ..> Customer
+SupportEmployee ..> AuditLog
+Payment "1" -- "0..*" RefundRequest
+Customer "1" -- "0..*" RefundRequest
+SupportEmployee "0..1" -- "0..*" RefundRequest
+@enduml

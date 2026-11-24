@@ -1,0 +1,58 @@
+
+@startuml
+title PayLink - Pay a Bill Sequence Diagram
+
+actor Customer
+participant "PayLink System" as System
+participant Wallet
+participant Biller
+participant Notification
+
+Customer -> System : submitPaymentDetails()
+
+System -> Biller : inquireBill()
+Biller --> System : returnBillDetails()
+
+System -> System : calculateFeeAndTotal()
+System -> System : checkLimitsAndFraud()
+
+System -> Wallet : holdFunds()
+Wallet --> System : fundsHeld()
+
+alt Payment Confirmed
+
+    System -> Biller : sendPayment(uniqueReference, amount)
+    Biller --> System : paymentConfirmed()
+
+    System -> Wallet : captureHeldFunds()
+
+    System -> Notification : sendReceiptSMSandPush()
+    Notification -> Customer : paymentReceipt()
+
+else Payment Failed
+
+    Biller --> System : paymentFailed(errorCode)
+    System -> Wallet : releaseHeldFunds()
+
+    System -> Notification : sendFailureSMSandPush()
+    Notification -> Customer : paymentFailureNotice()
+
+else Timeout / Unknown
+
+    System -> System : timeoutAfter(10 seconds)
+    System -> System : markPaymentUnknown()
+
+    note over System,Wallet
+      Keep held funds.
+      Do NOT release funds on timeout.
+    end note
+
+    System -> Biller : queryPaymentStatus(uniqueReference)
+    Biller --> System : paymentStatusPendingOrFinal()
+
+    System -> Notification : sendPendingNotification()
+    Notification -> Customer : paymentPendingNotice()
+
+end
+
+@enduml

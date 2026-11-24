@@ -1,0 +1,91 @@
+
+@startuml
+title PayLink - Use Case Diagram
+left to right direction
+
+actor Customer
+actor Agent
+actor Administrator
+actor "Support Employee" as Support
+actor "External Biller\n(ElectroCo / AquaCo)" as Biller
+actor "TopUpNet\n(Async Callback)" as TopUpNet
+
+rectangle "PayLink System" {
+
+  package "Customer and Agent Services" {
+    usecase "Register / Upgrade\nto Verified\n(FR-1, FR-2)" as Register
+    usecase "View Wallet\nand History\n(FR-3)" as WalletHistory
+    usecase "Top Up Wallet\n(FR-4)" as TopUp
+    usecase "Browse Billers\nand Services\n(FR-7)" as Browse
+    usecase "Run Bill Inquiry\n(FR-8)" as Inquiry
+    usecase "Pay Bill\n(FR-9 to FR-13)" as PayBill
+    usecase "Pay on Behalf\nof Customer\n(FR-17)" as PayOnBehalf
+    usecase "Request Refund\n(FR-27)" as RequestRefund
+  }
+
+  package "Shared and System Functions" {
+    usecase "Calculate Fee\nand Total\n(FR-16)" as CalculateFee
+    usecase "Validate Limits\nand Velocity\n(FR-18, FR-19)" as Validate
+    usecase "Credit Agent\nCommission\n(FR-17)" as Commission
+    usecase "Process Async\nCallback\n(FR-14)" as Callback
+    usecase "Send Notifications\n(FR-22, FR-23)" as Notifications
+    usecase "Record Ledger /\nAudit Entry\n(FR-5, FR-25)" as Audit
+    usecase "Run Daily\nReconciliation\n(FR-26)" as Reconciliation
+  }
+
+  package "Back-office Services" {
+    usecase "Search Payment\nand History\n(FR-20)" as Search
+    usecase "Block / Unblock\nAccount\n(FR-21)" as Block
+    usecase "Approve / Reject\nRefund\n(FR-27)" as ApproveRefund
+    usecase "Edit Fees\nand Limits\n(FR-24)" as Edit
+    usecase "Manage Billers\nand Services\n(FR-6)" as Manage
+    usecase "View Daily\nStatistics\n(FR-28)" as Statistics
+    usecase "Review Reconciliation\nReport\n(FR-26)" as Review
+  }
+}
+
+' Customer actions
+Customer --> Register
+Customer --> WalletHistory
+Customer --> TopUp
+Customer --> Browse
+Customer --> Inquiry
+Customer --> PayBill
+Customer --> RequestRefund
+
+' Agent actions
+Agent --> Browse
+Agent --> PayOnBehalf
+Agent --> WalletHistory
+
+' External systems
+Biller --> Inquiry
+Biller --> PayBill
+TopUpNet --> Callback
+
+' Back-office actors
+Support --> Search
+Support --> Block
+Support --> ApproveRefund
+Support --> Review
+
+Administrator --> Edit
+Administrator --> Manage
+Administrator --> Statistics
+
+' Include relationships
+PayBill ..> Inquiry : <<include>>
+PayBill ..> CalculateFee : <<include>>
+PayBill ..> Validate : <<include>>
+PayBill ..> Notifications : <<include>>
+PayBill ..> Audit : <<include>>
+
+PayOnBehalf ..> PayBill : <<include>>
+Callback ..> Notifications : <<include>>
+Callback ..> Audit : <<include>>
+Reconciliation ..> Audit : <<include>>
+
+' Extend relationships
+Commission ..> PayBill : <<extend>>
+
+@enduml

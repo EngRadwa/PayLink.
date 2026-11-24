@@ -1,0 +1,45 @@
+@startuml
+title PAYMENT STATE MACHINE 
+left to right direction
+skinparam dpi 220
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam titleFontSize 20
+skinparam roundCorner 28
+skinparam state {
+  BackgroundColor #EEF3FF
+  BorderColor #3B6FD4
+  ArrowColor #4A5568
+}
+hide empty description
+
+state Initiated
+state FundsHeld
+state SentToBiller
+state Unknown
+state Completed #DFF5E1
+state Failed #FDE0E0
+state Rejected #EDEDED
+state Refunded #FFF1C9
+
+[*] --> Initiated
+Initiated --> FundsHeld : Fraud checks pass\n+ funds available
+Initiated --> Rejected : Fraud check fails /\ninsufficient funds
+FundsHeld --> SentToBiller : Request sent
+SentToBiller --> Completed : Biller confirms
+SentToBiller --> Failed : Biller refuses
+SentToBiller --> Unknown : No answer\nwithin 10 sec
+Unknown --> Completed : Later confirmation /\ncallback / settlement
+Unknown --> Failed : Later refusal / reconciliation\nfinds no payment
+Failed --> Refunded : Hold released\nto wallet
+note right of Completed
+  Completed payments cannot be
+  refunded automatically.
+
+  Customer must create a
+  RefundRequest.
+
+  Support Employee must
+  approve or reject the request.
+end note
+@enduml

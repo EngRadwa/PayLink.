@@ -1,0 +1,373 @@
+@startuml
+title PayLink - ER Diagram
+
+hide circle
+skinparam linetype ortho
+
+entity "Customer" as Customer {
+  * customer_id : INT <<PK>>
+  --
+  name : VARCHAR(100)
+  phone : VARCHAR(20)
+  verification_level : VARCHAR(20)
+  account_status : VARCHAR(20)
+}
+
+entity "Agent" as Agent {
+  * agent_id : INT <<PK>>
+  --
+  name : VARCHAR(100)
+  phone : VARCHAR(20)
+  status : VARCHAR(20)
+}
+
+entity "Wallet" as Wallet {
+  * wallet_id : INT <<PK>>
+  --
+  customer_id : INT <<FK>>
+  agent_id : INT <<FK>>
+  available_balance : DECIMAL(12,2)
+  held_balance : DECIMAL(12,2)
+  status : VARCHAR(20)
+}
+
+entity "LedgerEntry" as LedgerEntry {
+  * ledger_entry_id : INT <<PK>>
+  --
+  wallet_id : INT <<FK>>
+  payment_id : INT <<FK>>
+  entry_type : VARCHAR(30)
+  amount : DECIMAL(12,2)
+  created_at : DATETIME
+  description : VARCHAR(255)
+}
+
+entity "Payment" as Payment {
+  * payment_id : INT <<PK>>
+  --
+  customer_id : INT <<FK>>
+  agent_id : INT <<FK>>
+  wallet_id : INT <<FK>>
+  biller_id : INT <<FK>>
+  service_id : INT <<FK>>
+  amount : DECIMAL(12,2)
+  fee : DECIMAL(12,2)
+  total : DECIMAL(12,2)
+  status : VARCHAR(20)
+  unique_reference : VARCHAR(100)
+  idempotency_key : VARCHAR(100)
+  created_at : DATETIME
+}
+
+entity "Biller" as Biller {
+  * biller_id : INT <<PK>>
+  --
+  name : VARCHAR(100)
+  protocol : VARCHAR(30)
+  status : VARCHAR(20)
+}
+
+entity "Service" as Service {
+  * service_id : INT <<PK>>
+  --
+  biller_id : INT <<FK>>
+  name : VARCHAR(100)
+  required_input_fields : VARCHAR(255)
+  min_amount : DECIMAL(12,2)
+  max_amount : DECIMAL(12,2)
+  active : BOOLEAN
+}
+
+entity "Fee" as Fee {
+  * fee_id : INT <<PK>>
+  --
+  service_id : INT <<FK>>
+  fee_type : VARCHAR(30)
+  fee_value : DECIMAL(12,2)
+  active : BOOLEAN
+}
+
+entity "Commission" as Commission {
+  * commission_id : INT <<PK>>
+  --
+  payment_id : INT <<FK>>
+  agent_id : INT <<FK>>
+  amount : DECIMAL(12,2)
+  percentage : DECIMAL(5,2)
+  status : VARCHAR(20)
+  created_at : DATETIME
+}
+
+entity "Promotion" as Promotion {
+  * promotion_id : INT <<PK>>
+  --
+  biller_id : INT <<FK>>
+  start_date : DATE
+  end_date : DATE
+  promotional_fee : DECIMAL(12,2)
+  active : BOOLEAN
+}
+
+entity "Notification" as Notification {
+  * notification_id : INT <<PK>>
+  --
+  payment_id : INT <<FK>>
+  channel : VARCHAR(20)
+  status : VARCHAR(20)
+  retry_count : INT
+  created_at : DATETIME
+}
+
+entity "AuditLog" as AuditLog {
+  * audit_log_id : INT <<PK>>
+  --
+  payment_id : INT <<FK>>
+  who : VARCHAR(100)
+  action : VARCHAR(100)
+  created_at : DATETIME
+  why : VARCHAR(255)
+}
+
+entity "Limit" as PaymentLimit {
+  * limit_id : INT <<PK>>
+  --
+  limit_type : VARCHAR(30)
+  minimum_amount : DECIMAL(12,2)
+  maximum_amount : DECIMAL(12,2)
+  daily_limit : DECIMAL(12,2)
+  verification_level : VARCHAR(20)
+}
+
+entity "SettlementFile" as SettlementFile {
+  * settlement_file_id : INT <<PK>>
+  --
+  biller_id : INT <<FK>>
+  file_date : DATE
+  file_name : VARCHAR(255)
+  status : VARCHAR(20)
+}
+
+entity "ReconciliationReport" as ReconciliationReport {
+  * report_id : INT <<PK>>
+  --
+  settlement_file_id : INT <<FK>>
+  generated_at : DATETIME
+  differences : VARCHAR(255)
+  status : VARCHAR(20)
+}
+@startuml
+title PayLink - ER Diagram
+
+hide circle
+skinparam linetype ortho
+
+entity "Customer" as Customer {
+  * customer_id : INT <<PK>>
+  --
+  name : VARCHAR(100)
+  phone : VARCHAR(20)
+  verification_level : VARCHAR(20)
+  account_status : VARCHAR(20)
+}
+
+entity "Agent" as Agent {
+  * agent_id : INT <<PK>>
+  --
+  name : VARCHAR(100)
+  phone : VARCHAR(20)
+  status : VARCHAR(20)
+}
+
+entity "Wallet" as Wallet {
+  * wallet_id : INT <<PK>>
+  --
+  customer_id : INT <<FK>>
+  agent_id : INT <<FK>>
+  available_balance : DECIMAL(12,2)
+  held_balance : DECIMAL(12,2)
+  status : VARCHAR(20)
+}
+
+entity "LedgerEntry" as LedgerEntry {
+  * ledger_entry_id : INT <<PK>>
+  --
+  wallet_id : INT <<FK>>
+  payment_id : INT <<FK>>
+  entry_type : VARCHAR(30)
+  amount : DECIMAL(12,2)
+  created_at : DATETIME
+  description : VARCHAR(255)
+}
+
+entity "Payment" as Payment {
+  * payment_id : INT <<PK>>
+  --
+  customer_id : INT <<FK>>
+  agent_id : INT <<FK>>
+  wallet_id : INT <<FK>>
+  biller_id : INT <<FK>>
+  service_id : INT <<FK>>
+  amount : DECIMAL(12,2)
+  fee : DECIMAL(12,2)
+  total : DECIMAL(12,2)
+  status : VARCHAR(20)
+  unique_reference : VARCHAR(100)
+  idempotency_key : VARCHAR(100)
+  created_at : DATETIME
+}
+
+entity "Biller" as Biller {
+  * biller_id : INT <<PK>>
+  --
+  name : VARCHAR(100)
+  protocol : VARCHAR(30)
+  status : VARCHAR(20)
+}
+
+entity "Service" as Service {
+  * service_id : INT <<PK>>
+  --
+  biller_id : INT <<FK>>
+  name : VARCHAR(100)
+  required_input_fields : VARCHAR(255)
+  min_amount : DECIMAL(12,2)
+  max_amount : DECIMAL(12,2)
+  active : BOOLEAN
+}
+
+entity "Fee" as Fee {
+  * fee_id : INT <<PK>>
+  --
+  service_id : INT <<FK>>
+  fee_type : VARCHAR(30)
+  fee_value : DECIMAL(12,2)
+  active : BOOLEAN
+}
+
+entity "Commission" as Commission {
+  * commission_id : INT <<PK>>
+  --
+  payment_id : INT <<FK>>
+  agent_id : INT <<FK>>
+  amount : DECIMAL(12,2)
+  percentage : DECIMAL(5,2)
+  status : VARCHAR(20)
+  created_at : DATETIME
+}
+
+entity "Promotion" as Promotion {
+  * promotion_id : INT <<PK>>
+  --
+  biller_id : INT <<FK>>
+  start_date : DATE
+  end_date : DATE
+  promotional_fee : DECIMAL(12,2)
+  active : BOOLEAN
+}
+
+entity "Notification" as Notification {
+  * notification_id : INT <<PK>>
+  --
+  payment_id : INT <<FK>>
+  channel : VARCHAR(20)
+  status : VARCHAR(20)
+  retry_count : INT
+  created_at : DATETIME
+}
+
+entity "AuditLog" as AuditLog {
+  * audit_log_id : INT <<PK>>
+  --
+  payment_id : INT <<FK>>
+  who : VARCHAR(100)
+  action : VARCHAR(100)
+  created_at : DATETIME
+  why : VARCHAR(255)
+}
+
+entity "Limit" as PaymentLimit {
+  * limit_id : INT <<PK>>
+  --
+  limit_type : VARCHAR(30)
+  minimum_amount : DECIMAL(12,2)
+  maximum_amount : DECIMAL(12,2)
+  daily_limit : DECIMAL(12,2)
+  verification_level : VARCHAR(20)
+}
+
+entity "SettlementFile" as SettlementFile {
+  * settlement_file_id : INT <<PK>>
+  --
+  biller_id : INT <<FK>>
+  file_date : DATE
+  file_name : VARCHAR(255)
+  status : VARCHAR(20)
+}
+
+entity "ReconciliationReport" as ReconciliationReport {
+  * report_id : INT <<PK>>
+  --
+  settlement_file_id : INT <<FK>>
+  generated_at : DATETIME
+  differences : VARCHAR(255)
+  status : VARCHAR(20)
+}
+
+' Relationships
+
+Customer ||--o| Wallet
+Agent ||--o| Wallet
+
+Wallet ||--o{ LedgerEntry
+Payment |o--o{ LedgerEntry
+
+Customer ||--o{ Payment
+Agent |o--o{ Payment
+Wallet ||--o{ Payment
+Biller ||--o{ Payment
+Service ||--o{ Payment
+
+Biller ||--o{ Service
+Service ||--o{ Fee
+
+Payment ||--o| Commission
+Agent ||--o{ Commission
+
+Biller ||--o{ Promotion
+Payment ||--o{ Notification
+Payment |o--o{ AuditLog
+
+Biller ||--o{ SettlementFile
+SettlementFile ||--o| ReconciliationReport
+
+@enduml
+' Relationships
+
+Customer ||--o| Wallet
+Agent ||--o| Wallet
+
+Wallet ||--o{ LedgerEntry
+Payment |o--o{ LedgerEntry
+
+Customer ||--o{ Payment
+Agent |o--o{ Payment
+Wallet ||--o{ Payment
+Biller ||--o{ Payment
+Service ||--o{ Payment
+
+Biller ||--o{ Service
+Service ||--o{ Fee
+
+Payment ||--o| Commission
+Agent ||--o{ Commission
+
+Biller ||--o{ Promotion
+Payment ||--o{ Notification
+Payment |o--o{ AuditLog
+
+Biller ||--o{ SettlementFile
+SettlementFile ||--o| ReconciliationReport
+Customer ||--o{ RefundRequest
+Payment ||--o{ RefundRequest
+SupportEmployee |o--o{ RefundRequest
+@enduml

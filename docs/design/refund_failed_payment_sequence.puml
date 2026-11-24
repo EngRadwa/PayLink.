@@ -1,0 +1,22 @@
+
+@startuml
+title PayLink - Refund a Failed Payment
+
+actor Customer
+participant "PayLink System" as System
+participant Biller
+participant Wallet
+participant Notification
+
+Biller -> System : paymentFailed(errorCode)
+
+System -> Wallet : releaseHeldFunds()
+Wallet --> System : fundsReleased()
+
+System -> System : markPaymentRefunded()
+System -> System : recordRefundInAuditLog()
+
+System -> Notification : sendRefundNotification()
+Notification -> Customer : refundConfirmation()
+
+@enduml
